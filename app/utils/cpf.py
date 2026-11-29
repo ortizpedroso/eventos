@@ -49,3 +49,11 @@ def documento_valido(digits: str) -> bool:
     if len(digits) == 14:
         return cnpj_valido(digits)
     return False
+
+
+def formatar_documento(digits: str) -> str:
+    if len(digits) == 14:
+        return f"{digits[:2]}.{digits[2:5]}.{digits[5:8]}/{digits[8:12]}-{digits[12:]}"
+    if len(digits) == 11:
+        return f"{digits[:3]}.{digits[3:6]}.{digits[6:9]}-{digits[9:]}"
+    return digits

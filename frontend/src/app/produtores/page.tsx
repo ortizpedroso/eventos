@@ -42,7 +42,7 @@ const diferenciais: { titulo: string; texto: string; icone: string }[] = [
   {
     titulo: "Operação completa, não só a venda",
     texto:
-      "Lotes com data de troca automática, cupons de desconto, lista de espera, check-in por QR Code com múltiplas portarias simultâneas e reembolso automático em até 10 dias da compra, se o ingresso não foi usado.",
+      "Lotes com data de troca automática, cupons de desconto, lista de espera, check-in por QR Code com múltiplas portarias simultâneas e reembolso automático em até 7 dias da compra, antes do início do evento, se o ingresso não foi usado.",
     icone: "M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
   },
 ];

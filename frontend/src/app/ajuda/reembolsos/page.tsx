@@ -7,8 +7,10 @@ export default function AjudaReembolsosPage() {
   return (
     <AjudaArticle title="Reembolsos" current="/ajuda/reembolsos">
       <p>
-        Ingressos pagos podem ser cancelados em <strong>Minha conta → Pagamentos</strong> dentro do
-        prazo legal (até 10 dias), desde que o ingresso não tenha sido usado na entrada.
+        Você pode desistir da compra em <strong>Minha conta → Pagamentos</strong> em até 7 dias após a
+        compra (direito de arrependimento), desde que seja antes do início do evento e que o ingresso não
+        tenha sido usado. O reembolso é integral. Se o evento for cancelado ou adiado, você também tem
+        direito ao reembolso.
       </p>
       <p>O reembolso é processado automaticamente pela plataforma de pagamentos.</p>
     </AjudaArticle>

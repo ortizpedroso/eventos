@@ -255,7 +255,12 @@ export function PagamentosClient({ okParam = null, ingressoParam = null }: Props
                   reservadoAte={it.reservado_ate}
                   status={it.status}
                 />
-                {it.status === "pago" ? (
+                {it.status === "pago" && it.desistencia_negada ? (
+                  <span className="text-xs text-zinc-500" data-desistencia-negada>
+                    {it.desistencia_negada}
+                  </span>
+                ) : null}
+                {it.status === "pago" && !it.desistencia_negada ? (
                   <button
                     type="button"
                     onClick={() =>

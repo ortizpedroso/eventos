@@ -46,6 +46,9 @@ CAMPOS_MARKETING = (
 
 
 class PerfilPublicoUpdate(BaseModel):
+    fiscal_documento: str | None = Field(default=None, max_length=20)
+    fiscal_nome: str | None = Field(default=None, max_length=200)
+    fiscal_endereco: str | None = Field(default=None, max_length=300)
     bio: str | None = Field(default=None, max_length=2000)
     foto_url: str | None = Field(default=None, max_length=2048)
     social_instagram: str | None = Field(default=None, max_length=500)
@@ -105,6 +108,23 @@ class PerfilPublicoUpdate(BaseModel):
     def _brand_subdomain(cls, v: object) -> str | None:
         return validar_brand_subdomain(v if isinstance(v, str) else None)
 
+    @field_validator("fiscal_documento", mode="before")
+    @classmethod
+    def _documento(cls, v: object) -> str | None:
+        from app.utils.cpf import cnpj_valido, cpf_valido
+
+        digits = re.sub(r"\D", "", v) if isinstance(v, str) else ""
+        if not digits:
+            return None
+        if not (cpf_valido(digits) or cnpj_valido(digits)):
+            raise ValueError("CPF ou CNPJ inválido")
+        return digits
+
+    @field_validator("fiscal_nome", "fiscal_endereco", mode="before")
+    @classmethod
+    def _texto_fiscal(cls, v: object) -> str | None:
+        return v.strip() or None if isinstance(v, str) else None
+
     @field_validator("social_instagram", mode="before")
     @classmethod
     def _url_instagram(cls, v: object) -> str | None:
@@ -130,6 +150,9 @@ class PerfilPublicoUpdate(BaseModel):
 def _perfil_response(usuario: Usuario, slug: str) -> dict:
     return {
         "slug_publico": slug,
+        "fiscal_documento": usuario.fiscal_documento,
+        "fiscal_nome": usuario.fiscal_nome,
+        "fiscal_endereco": usuario.fiscal_endereco,
         "bio": usuario.bio,
         "foto_url": usuario.foto_url,
         "social_instagram": usuario.social_instagram,
@@ -211,7 +234,16 @@ async def atualizar_perfil_publico(
     if any(getattr(body, f) for f in marketing) and not acesso_whitelabel(usuario_atual).liberado:
         raise HTTPException(status_code=409, detail="Pixel e Google próprios fazem parte do plano com mensalidade.")
 
-    for field in ("brand_cover_url", "brand_favicon_url", "brand_tema_vitrine", "brand_rodape_texto", *sorted(marketing)):
+    for field in (
+        "fiscal_documento",
+        "fiscal_nome",
+        "fiscal_endereco",
+        "brand_cover_url",
+        "brand_favicon_url",
+        "brand_tema_vitrine",
+        "brand_rodape_texto",
+        *sorted(marketing),
+    ):
         if field in body.model_fields_set:
             setattr(usuario_atual, field, getattr(body, field))
 

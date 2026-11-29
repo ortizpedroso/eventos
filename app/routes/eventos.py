@@ -543,7 +543,7 @@ async def vender_pdv_presencial(
 
     from app.services.ingresso_checkin import codigo_checkin
 
-    codigo = codigo_checkin(ingresso.id)
+    codigo = codigo_checkin(ingresso.id, ingresso.codigo_versao or 0)
     return {
         "ok": True,
         "ingresso_id": ingresso.id,

@@ -1,5 +1,5 @@
 /** Versão do termo exibido no checkout — altere ao atualizar o texto legal. */
-export const TERMO_COMPRA_VERSAO = "2026-05-v1";
+export const TERMO_COMPRA_VERSAO = "2026-11-v2";
 
 export type ItemTermoCompra = {
   id: string;
@@ -16,7 +16,7 @@ export const ITENS_TERMO_COMPRA: ItemTermoCompra[] = [
   {
     id: "participacao",
     texto:
-      "Participo deste evento por livre e espontânea vontade, assumindo os riscos inerentes à modalidade e ao local, e isento organizadores, patrocinadores e a EventosBR de responsabilidade por acidentes ou danos decorrentes da minha participação, na medida permitida pela lei.",
+      "Participo deste evento por livre e espontânea vontade e conheço os riscos inerentes à modalidade e ao local. Isso não afasta os direitos que o Código de Defesa do Consumidor me garante.",
   },
   {
     id: "informacoes",
@@ -36,7 +36,7 @@ export const ITENS_TERMO_COMPRA: ItemTermoCompra[] = [
   {
     id: "reembolso",
     texto:
-      "Reembolso: posso solicitar cancelamento em Minha conta → Pagamentos dentro de até 10 dias após a compra, se o ingresso não tiver sido usado na entrada, conforme política da plataforma e legislação aplicável. A não comparecimento ao evento, por si só, não gera reembolso automático fora desse prazo.",
+      "Desistência: posso cancelar a compra em Minha conta → Pagamentos em até 7 dias após a compra, antes do início do evento e se o ingresso não tiver sido usado, com reembolso integral. O não comparecimento ao evento não gera reembolso. Se o evento for cancelado ou adiado, tenho direito ao reembolso.",
   },
   {
     id: "organizador",

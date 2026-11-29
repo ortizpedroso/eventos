@@ -53,6 +53,11 @@ class Usuario(Base):
     aceita_comunicacao_email = Column(Boolean, default=False, nullable=False)
     aceita_comunicacao_whatsapp = Column(Boolean, default=False, nullable=False)
     telefone = Column(String(20), nullable=True)
+
+    # Identificação do organizador para o comprador (Decreto 7.962/2013): CPF ou CNPJ, nome e endereço.
+    fiscal_documento = Column(String(14), nullable=True)
+    fiscal_nome = Column(String(200), nullable=True)
+    fiscal_endereco = Column(String(300), nullable=True)
     comunicacao_consentimento_em = Column(DateTime, nullable=True)
 
     # Recuperação de senha (token único, expira em 1 h)

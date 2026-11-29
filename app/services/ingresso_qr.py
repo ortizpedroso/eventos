@@ -14,19 +14,19 @@ if TYPE_CHECKING:
     from app.models import Ingresso
 
 
-def ingresso_qr_payload(ingresso_id: str) -> str:
+def ingresso_qr_payload(ingresso_id: str, versao: int = 0) -> str:
     """Código EBR1:… para digitar na portaria ou exibir no ingresso."""
-    return codigo_portaria_payload(ingresso_id)
+    return codigo_portaria_payload(ingresso_id, versao)
 
 
-def ingresso_qr_scan_url(ingresso_id: str) -> str:
+def ingresso_qr_scan_url(ingresso_id: str, versao: int = 0) -> str:
     """URL pública no QR — câmeras de celular reconhecem links (texto puro muitas vezes não)."""
-    codigo = ingresso_qr_payload(ingresso_id)
+    codigo = ingresso_qr_payload(ingresso_id, versao)
     base = (settings.FRONTEND_PUBLIC_URL or "http://localhost:3000").rstrip("/")
     return f"{base}/ingresso/qr?c={quote(codigo, safe='')}"
 
 
-def gerar_qr_png_bytes(ingresso_id: str) -> bytes:
+def gerar_qr_png_bytes(ingresso_id: str, versao: int = 0) -> bytes:
     import qrcode
     from qrcode.constants import ERROR_CORRECT_H
 
@@ -36,7 +36,7 @@ def gerar_qr_png_bytes(ingresso_id: str) -> bytes:
         box_size=10,
         border=4,
     )
-    qr.add_data(ingresso_qr_scan_url(ingresso_id))
+    qr.add_data(ingresso_qr_scan_url(ingresso_id, versao))
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white")
     buf = io.BytesIO()
@@ -44,8 +44,8 @@ def gerar_qr_png_bytes(ingresso_id: str) -> bytes:
     return buf.getvalue()
 
 
-def gerar_qr_png_base64(ingresso_id: str) -> str:
-    return base64.b64encode(gerar_qr_png_bytes(ingresso_id)).decode("ascii")
+def gerar_qr_png_base64(ingresso_id: str, versao: int = 0) -> str:
+    return base64.b64encode(gerar_qr_png_bytes(ingresso_id, versao)).decode("ascii")
 
 
 _FONTE_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -73,6 +73,7 @@ def _quebrar_linhas(draw, texto: str, fonte, largura_max: int) -> list[str]:
 def gerar_ticket_card_png_bytes(
     *,
     ingresso_id: str,
+    codigo_versao: int = 0,
     evento_nome: str,
     data_local_fmt: str,
     local: str,
@@ -157,7 +158,7 @@ def gerar_ticket_card_png_bytes(
     draw.line([(MARGEM, y), (LARGURA - MARGEM, y)], fill=(228, 228, 231), width=1)
     y += 20
 
-    qr_bytes = gerar_qr_png_bytes(ingresso_id)
+    qr_bytes = gerar_qr_png_bytes(ingresso_id, codigo_versao)
     qr_img = Image.open(io.BytesIO(qr_bytes)).convert("RGB").resize((QR_TAM, QR_TAM))
     img.paste(qr_img, ((LARGURA - QR_TAM) // 2, y))
     y += QR_TAM + 16
@@ -186,6 +187,7 @@ def montar_carteirinha_ingresso_bytes(ingresso: "Ingresso") -> bytes:
     )
     return gerar_ticket_card_png_bytes(
         ingresso_id=ingresso.id,
+        codigo_versao=ingresso.codigo_versao or 0,
         evento_nome=evento.nome,
         data_local_fmt=data_local_fmt,
         local=evento.local,

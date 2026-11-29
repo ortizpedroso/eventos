@@ -12,6 +12,9 @@ import { apiFetch } from "@/lib/api";
 
 type PerfilPublico = {
   slug_publico: string | null;
+  fiscal_documento: string | null;
+  fiscal_nome: string | null;
+  fiscal_endereco: string | null;
   bio: string | null;
   foto_url: string | null;
   social_instagram: string | null;
@@ -44,6 +47,9 @@ export function PerfilPublicoOrganizador() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
+  const [fiscalDocumento, setFiscalDocumento] = useState("");
+  const [fiscalNome, setFiscalNome] = useState("");
+  const [fiscalEndereco, setFiscalEndereco] = useState("");
   const [bio, setBio] = useState("");
   const [fotoUrl, setFotoUrl] = useState("");
   const [instagram, setInstagram] = useState("");
@@ -72,6 +78,9 @@ export function PerfilPublicoOrganizador() {
     try {
       const p = await apiFetch<PerfilPublico>("/api/produtor/meu-perfil", { cache: "no-store" });
       setPerfil(p);
+      setFiscalDocumento(p.fiscal_documento ?? "");
+      setFiscalNome(p.fiscal_nome ?? "");
+      setFiscalEndereco(p.fiscal_endereco ?? "");
       setBio(p.bio ?? "");
       setFotoUrl(p.foto_url ?? "");
       setInstagram(p.social_instagram ?? "");
@@ -122,6 +131,9 @@ export function PerfilPublicoOrganizador() {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
+          fiscal_documento: fiscalDocumento.trim() || null,
+          fiscal_nome: fiscalNome.trim() || null,
+          fiscal_endereco: fiscalEndereco.trim() || null,
           bio: bio.trim() || null,
           foto_url: fotoUrl.trim() || null,
           social_instagram: instagram.trim() || null,
@@ -216,6 +228,48 @@ export function PerfilPublicoOrganizador() {
       ) : null}
 
       <form onSubmit={(e) => void onSubmit(e)} className="mt-4 space-y-4">
+        <fieldset className="rounded-md border border-zinc-200 bg-white p-3" data-organizador-fiscal>
+          <legend className="px-1 text-sm font-semibold text-zinc-900">Identificação para o comprador</legend>
+          <p className="text-xs text-zinc-600">
+            A lei exige que o comprador saiba quem vende o ingresso. Com CNPJ, razão social, CNPJ e endereço aparecem
+            na página do evento. Com CPF, só o nome é público; CPF e endereço vão no e-mail do ingresso.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1 text-sm">
+              <span className="font-medium text-zinc-800">CPF ou CNPJ</span>
+              <input
+                id="fiscal_documento"
+                value={fiscalDocumento}
+                onChange={(e) => setFiscalDocumento(e.target.value)}
+                maxLength={18}
+                inputMode="numeric"
+                className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+                placeholder="Somente números"
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              <span className="font-medium text-zinc-800">Nome completo ou razão social</span>
+              <input
+                id="fiscal_nome"
+                value={fiscalNome}
+                onChange={(e) => setFiscalNome(e.target.value)}
+                maxLength={200}
+                className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+              />
+            </label>
+            <label className="grid gap-1 text-sm sm:col-span-2">
+              <span className="font-medium text-zinc-800">Endereço completo</span>
+              <input
+                id="fiscal_endereco"
+                value={fiscalEndereco}
+                onChange={(e) => setFiscalEndereco(e.target.value)}
+                maxLength={300}
+                className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+                placeholder="Rua, número, bairro, cidade - UF, CEP"
+              />
+            </label>
+          </div>
+        </fieldset>
         <div>
           <label className="text-sm font-medium text-zinc-800" htmlFor="bio_publica">
             Bio curta

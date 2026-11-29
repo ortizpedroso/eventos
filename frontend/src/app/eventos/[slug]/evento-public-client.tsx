@@ -500,6 +500,12 @@ export function EventoPublicClient({
                   </div>
                 ) : null}
               </div>
+              {evento.organizador_identificacao ? (
+                <p className="mt-3 text-xs text-zinc-500" data-organizador-identificacao>
+                  {evento.organizador_identificacao.nome} · CNPJ {evento.organizador_identificacao.documento}
+                  {evento.organizador_identificacao.endereco ? ` · ${evento.organizador_identificacao.endereco}` : ""}
+                </p>
+              ) : null}
             </section>
           ) : null}
           <CompraInfoConfianca />
