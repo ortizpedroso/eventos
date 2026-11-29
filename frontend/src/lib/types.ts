@@ -55,6 +55,7 @@ export type Evento = {
   organizador_nome?: string | null;
   organizador_pagina_url?: string | null;
   suspenso_motivo?: string | null;
+  organizador_identificacao?: { nome: string; documento: string; endereco: string | null } | null;
   organizador_brand_primary_color?: string | null;
   organizador_brand_primary_color_dark?: string | null;
   urgencia_modo?: string;
@@ -183,6 +184,8 @@ export type PagamentoListItem = {
   status: string;
   data_compra: string;
   data_limite_cancelamento: string;
+  /** Motivo quando o comprador já não pode desistir (prazo de 7 dias ou evento iniciado). */
+  desistencia_negada?: string | null;
   reembolso_online?: boolean;
   reservado_ate?: string | null;
 };

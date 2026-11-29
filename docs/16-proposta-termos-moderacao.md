@@ -1,8 +1,18 @@
-# Termos de Uso: base de pesquisa e pontos para revisão jurídica
+# Termos de Uso: histórico, pesquisa e pendências
 
-> **Status:** o texto dos Termos foi publicado em `/termos` (novembro de 2026), a pedido do dono da plataforma.
-> Ainda é recomendável que um advogado revise os pontos abaixo. A página é a fonte da verdade; este
-> documento registra por que cada cláusula existe.
+> **Status:** desde 29/11/2026, `/termos` publica o texto revisado pelo advogado, com estas correções
+> para bater com o sistema:
+> - 1.3 e 5.1: o comprador não paga taxa à parte; a taxa da EventosBR sai do valor do organizador.
+> - 11.2: sem retenção de repasses (o split credita o organizador na hora); a medida é suspender as vendas.
+> - 11.3: sem compensação automática entre eventos; o organizador é cobrado.
+> - Foro: "comarca da sede da empresa titular", até que a cidade seja informada.
+>
+> **Ainda falta:** razão social e endereço da empresa no cabeçalho (Decreto 7.962/2013) e a cidade do foro.
+> As cláusulas 1.3, 5.1, 11.2 e 11.3 devem voltar ao advogado para validação da nova redação.
+>
+> O sistema foi ajustado para cumprir o texto: desistência em 7 dias e só antes do início do evento,
+> código de entrada novo a cada repasse (o anterior deixa de valer) e identificação do organizador
+> (CNPJ na página do evento; CPF e endereço no e-mail do ingresso).
 
 ## O que a pesquisa mostrou
 

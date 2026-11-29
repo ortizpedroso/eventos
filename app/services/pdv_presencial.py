@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 
 from app.models import Evento, EventoIngressoLote, Ingresso, Usuario
+from app.models.ingresso import PRAZO_DESISTENCIA
 from app.services.conta_cliente import obter_ou_criar_conta_cliente
 from app.services.lote_assentos import reservar_vaga_e_assento
 from app.services.senha_definir import enviar_email_primeiro_acesso
@@ -76,7 +77,7 @@ def vender_ingresso_pdv(
         status="pago",
         pago_em=agora,
         data_compra=agora,
-        data_limite_cancelamento=agora + timedelta(days=10),
+        data_limite_cancelamento=agora + PRAZO_DESISTENCIA,
     )
     db.add(ingresso)
     db.commit()

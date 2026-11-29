@@ -24,11 +24,12 @@ router = APIRouter()
 @router.get("/qr-preview")
 async def qr_preview_publico(c: str, db: Session = Depends(get_db)):
     """Dados públicos mínimos do ingresso para a tela /ingresso/qr (código EBR1 assinado)."""
-    from app.services.ingresso_checkin import extrair_ingresso_id
+    from app.services.ingresso_checkin import extrair_codigo
 
-    ingresso_id = extrair_ingresso_id(c)
-    if not ingresso_id:
+    lido = extrair_codigo(c)
+    if not lido:
         raise HTTPException(status_code=404, detail="Código inválido ou expirado")
+    ingresso_id, versao_lida = lido
 
     ingresso = (
         db.query(Ingresso)
@@ -36,7 +37,7 @@ async def qr_preview_publico(c: str, db: Session = Depends(get_db)):
         .filter(Ingresso.id == ingresso_id)
         .first()
     )
-    if not ingresso:
+    if not ingresso or versao_lida != (ingresso.codigo_versao or 0):
         raise HTTPException(status_code=404, detail="Ingresso não encontrado")
 
     status = (ingresso.status or "").lower()
@@ -45,7 +46,7 @@ async def qr_preview_publico(c: str, db: Session = Depends(get_db)):
 
     ev = ingresso.evento
     return {
-        "codigo": ingresso_qr_payload(ingresso.id),
+        "codigo": ingresso_qr_payload(ingresso.id, ingresso.codigo_versao or 0),
         "status": ingresso.status,
         "evento": {
             "nome": ev.nome,
@@ -99,7 +100,7 @@ async def listar_meus_ingressos(
             ),
         }
         if st in ("pago", "usado"):
-            item["codigo_checkin"] = codigo_checkin(ingresso.id)
+            item["codigo_checkin"] = codigo_checkin(ingresso.id, ingresso.codigo_versao or 0)
         items.append(item)
     return items
 
@@ -213,9 +214,14 @@ async def repassar_ingresso(
     ingresso.repassado_para_telefone = request.telefone
     ingresso.repassado_para_data_nascimento = request.data_nascimento
     ingresso.repassado_em = datetime.now(timezone.utc).replace(tzinfo=None)
+    ingresso.codigo_versao = (ingresso.codigo_versao or 0) + 1
 
     db.commit()
     db.refresh(ingresso)
+
+    from app.services.ticket_email import enqueue_ticket_email
+
+    enqueue_ticket_email(ingresso.id)
 
     return {
         "id": ingresso.id,
@@ -249,7 +255,7 @@ async def download_ingresso(
 
     carteirinha_block = ""
     if carteirinha_b64:
-        codigo_txt = esc(ingresso_qr_payload(ingresso.id))
+        codigo_txt = esc(ingresso_qr_payload(ingresso.id, ingresso.codigo_versao or 0))
         codigo_portaria = (
             f'<p style="text-align:center;margin:16px 0 0;font-size:14px;color:#18181b">'
             f"<strong>Código para digitar na portaria</strong><br/>"
@@ -336,7 +342,7 @@ async def codigo_checkin_ingresso(
             status_code=400,
             detail="Código disponível apenas para ingressos confirmados (pagos ou já utilizados na entrada).",
         )
-    return {"codigo_checkin": codigo_checkin(ingresso.id)}
+    return {"codigo_checkin": codigo_checkin(ingresso.id, ingresso.codigo_versao or 0)}
 
 
 @router.get("/{ingresso_id}/qr")
@@ -357,7 +363,7 @@ async def qr_ingresso(
             status_code=400,
             detail="QR disponível apenas para ingressos confirmados (pagos ou já utilizados na entrada).",
         )
-    return Response(content=gerar_qr_png_bytes(ingresso.id), media_type="image/png")
+    return Response(content=gerar_qr_png_bytes(ingresso.id, ingresso.codigo_versao or 0), media_type="image/png")
 
 
 @router.get("/{ingresso_id}/carteirinha")

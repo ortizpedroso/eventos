@@ -7,7 +7,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.models import Ingresso, Usuario
-from app.services.ingresso_checkin import extrair_ingresso_id
+from app.services.ingresso_checkin import CODIGO_SUBSTITUIDO, extrair_codigo
 
 logger = logging.getLogger(__name__)
 
@@ -24,15 +24,18 @@ def vincular_ingresso_a_conta(
 
     Retorna (ingresso, já_estava_vinculado).
     """
-    ingresso_id = extrair_ingresso_id(codigo)
-    if not ingresso_id:
+    lido = extrair_codigo(codigo)
+    if not lido:
         raise ValueError(
             "Código inválido. Copie o código completo da carteirinha ou do e-mail do ingresso."
         )
 
+    ingresso_id, versao_lida = lido
     ingresso = db.get(Ingresso, ingresso_id)
     if ingresso is None:
         raise ValueError("Ingresso não encontrado para este código.")
+    if versao_lida != (ingresso.codigo_versao or 0):
+        raise ValueError(CODIGO_SUBSTITUIDO)
 
     status = (ingresso.status or "").lower()
     if status not in _STATUS_VINCULABLE:

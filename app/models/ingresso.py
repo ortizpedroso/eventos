@@ -4,6 +4,10 @@ from datetime import datetime, timedelta, timezone
 import uuid
 from config.database import Base
 
+# Direito de arrependimento (CDC art. 49 e Decreto 13.108/2026, art. 16).
+PRAZO_DESISTENCIA = timedelta(days=7)
+
+
 class Ingresso(Base):
     __tablename__ = "ingressos"
 
@@ -62,6 +66,8 @@ class Ingresso(Base):
     repassado_para_email = Column(String(255), nullable=True)
     repassado_para_telefone = Column(String(20), nullable=True)
     repassado_para_data_nascimento = Column(String(10), nullable=True)
+    # Sobe a cada repasse: o código de entrada anterior deixa de valer.
+    codigo_versao = Column(Integer, nullable=False, default=0, server_default="0")
     repassado_em = Column(DateTime, nullable=True)
 
     # Check-in na portaria
@@ -96,7 +102,7 @@ class Ingresso(Base):
         if not getattr(self, 'data_compra', None):
             self.data_compra = datetime.now(timezone.utc).replace(tzinfo=None)
         if not self.data_limite_cancelamento:
-            self.data_limite_cancelamento = self.data_compra + timedelta(days=10)
+            self.data_limite_cancelamento = self.data_compra + PRAZO_DESISTENCIA
 
     def __repr__(self):
         return f"<Ingresso {self.id}>"

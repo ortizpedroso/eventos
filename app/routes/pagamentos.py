@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app.models import Usuario, Evento, Ingresso, Cancelamento, get_db
+from app.models.ingresso import PRAZO_DESISTENCIA
 from app.deps.rate_limit import rate_limit_checkout
 from app.routes.auth import get_usuario_atual
 from app.services.cpf_limite import validar_limite_cpf_evento
@@ -207,7 +208,7 @@ async def criar_pagamento(
             detail="É necessário aceitar o termo de responsabilidade para continuar a compra.",
         )
     termo_aceite_em = datetime.now(timezone.utc).replace(tzinfo=None)
-    termo_versao = (body.termo_compra_versao or "").strip() or "2026-05-v1"
+    termo_versao = (body.termo_compra_versao or "").strip() or "2026-11-v2"
 
     nome_req = (body.participante_nome or "").strip() or None
     email_req = (body.participante_email or "").strip() or None
@@ -353,7 +354,7 @@ async def criar_pagamento(
                 asaas_payment_id=fake_ref,
                 status="pago",
                 data_compra=agora,
-                data_limite_cancelamento=agora + timedelta(days=10),
+                data_limite_cancelamento=agora + PRAZO_DESISTENCIA,
                 promoter_id=promoter_id,
                 promoter_codigo=promoter_codigo,
             )
@@ -483,7 +484,10 @@ async def listar_meus_pagamentos(
         query = query.filter(Ingresso.status == status)
     
     ingressos = query.all()
+    from app.services.desistencia import motivo_desistencia_negada
     from app.services.ingresso_pago import ingresso_requer_reembolso_gateway
+
+    agora = datetime.now(timezone.utc).replace(tzinfo=None)
 
     return [
         {
@@ -505,6 +509,7 @@ async def listar_meus_pagamentos(
             "status": ingresso.status,
             "data_compra": ingresso.data_compra,
             "data_limite_cancelamento": ingresso.data_limite_cancelamento,
+            "desistencia_negada": motivo_desistencia_negada(ingresso, ingresso.evento, agora),
             "reembolso_online": ingresso_requer_reembolso_gateway(
                 ingresso, payments_disabled=settings.payments_disabled
             ),
@@ -614,10 +619,13 @@ async def cancelar_ingresso(
             "idempotent": True,
         }
     
-    if ingresso.data_limite_cancelamento is None or datetime.now(timezone.utc).replace(tzinfo=None) > ingresso.data_limite_cancelamento:
-        raise HTTPException(status_code=400, detail="Prazo para cancelamento expirou")
+    from app.services.desistencia import motivo_desistencia_negada
 
     agora = datetime.now(timezone.utc).replace(tzinfo=None)
+    negada = motivo_desistencia_negada(ingresso, db.get(Evento, ingresso.evento_id), agora)
+    if negada:
+        raise HTTPException(status_code=400, detail=negada)
+
     from app.services.ingresso_pago import ingresso_requer_reembolso_gateway
 
     requer_reembolso = ingresso_requer_reembolso_gateway(

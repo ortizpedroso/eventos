@@ -20,6 +20,7 @@ from app.services.email_branding import (
     get_email_branding,
     link_style,
 )
+from app.services.identificacao_organizador import linha_comprovante
 from app.services.ingresso_qr import ingresso_qr_payload, montar_carteirinha_ingresso_bytes
 from app.services.fila_retentativas import Retentativas, atraso_da_tentativa
 from app.services.redis_conn import get_redis_optional
@@ -67,6 +68,11 @@ def _build_html(ingresso: Ingresso, qr_cid: str, db: Session) -> str:
         link_texto = "Ver ingresso na conta"
         aviso_senha = ""
 
+    identificacao = linha_comprovante(org)
+    organizador_html = (
+        f'<p style="font-size:12px;color:#71717a">Organizador: {esc(identificacao)}</p>' if identificacao else ""
+    )
+
     body = (
         f"<p>Olá, <strong>{esc(ingresso.participante_nome)}</strong>!</p>"
         f"<p>Seu ingresso está confirmado. Apresente a carteirinha abaixo (com o QR Code) na entrada — "
@@ -74,11 +80,13 @@ def _build_html(ingresso: Ingresso, qr_cid: str, db: Session) -> str:
         f'<p style="text-align:center"><img src="cid:{qr_cid}" alt="Ingresso — {esc(evento.nome)}" '
         f'width="240" style="border-radius:8px;border:1px solid #e4e4e7"/></p>'
         f'<p style="font-size:12px;color:#71717a">Código para digitar na portaria (se o scanner falhar):<br/>'
-        f'<span style="font-family:monospace;word-break:break-all">{esc(ingresso_qr_payload(ingresso.id))}</span></p>'
+        f'<span style="font-family:monospace;word-break:break-all">{esc(ingresso_qr_payload(ingresso.id, ingresso.codigo_versao or 0))}</span></p>'
         f'<p><strong>Valor:</strong> R$ {valor_fmt}</p>'
         f"{aviso_senha}"
         f'<p><a href="{link}" style="{link_style(branding)}">{link_texto}</a></p>'
-        f'<p style="font-size:11px;color:#a1a1aa">Reembolso: até 10 dias em Minha conta → Pagamentos.</p>'
+        f"{organizador_html}"
+        f'<p style="font-size:11px;color:#a1a1aa">Desistência com reembolso: até 7 dias após a compra e antes '
+        f"do início do evento, em Minha conta → Pagamentos.</p>"
     )
     return build_email_html(
         title=evento.nome,
@@ -103,7 +111,7 @@ def montar_email_ingresso(ingresso: Ingresso, db: Session, destino: str) -> MIME
         MIMEText(
             f"Ingresso: {ingresso.evento.nome}\n"
             f"Participante: {ingresso.participante_nome}\n"
-            f"QR: {ingresso_qr_payload(ingresso.id)}",
+            f"QR: {ingresso_qr_payload(ingresso.id, ingresso.codigo_versao or 0)}",
             "plain",
             "utf-8",
         )

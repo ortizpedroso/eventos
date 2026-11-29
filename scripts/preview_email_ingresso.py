@@ -28,6 +28,7 @@ def ingresso_de_exemplo(evento: Evento, destino: str) -> SimpleNamespace:
     precos = [lote.preco for lote in evento.ingresso_lotes if lote.preco]
     return SimpleNamespace(
         id="00000000-0000-0000-0000-000000000000",
+        codigo_versao=0,
         evento=evento,
         valor=min(precos) if precos else 0.0,
         participante_nome="Comprador de teste",

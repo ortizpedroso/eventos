@@ -28,9 +28,10 @@ def _secret() -> bytes:
     return key.encode("utf-8")
 
 
-def assinatura_ingresso(ingresso_id: str) -> str:
+def assinatura_ingresso(ingresso_id: str, versao: int = 0) -> str:
     # 20 chars hex = 80 bits de entropia (recomendado para HMAC truncado).
-    return hmac.new(_secret(), ingresso_id.encode("utf-8"), hashlib.sha256).hexdigest()[:20]
+    mensagem = ingresso_id if versao == 0 else f"{ingresso_id}:{versao}"
+    return hmac.new(_secret(), mensagem.encode("utf-8"), hashlib.sha256).hexdigest()[:20]
 
 
 def _assinatura_legada_ingresso(ingresso_id: str) -> str:
@@ -41,13 +42,26 @@ def _assinatura_legada_ingresso(ingresso_id: str) -> str:
     return hmac.new(_secret(), ingresso_id.encode("utf-8"), hashlib.sha256).hexdigest()[:12]
 
 
-def codigo_checkin(ingresso_id: str) -> str:
+CODIGO_SUBSTITUIDO = (
+    "Este código foi substituído porque o ingresso foi repassado. Peça ao titular atual o código mais recente."
+)
+
+
+def codigo_checkin(ingresso_id: str, versao: int = 0) -> str:
+    """Versão 0 mantém o formato original; cada repasse gera uma versão nova com outra assinatura."""
+    if versao:
+        return f"{_PREFIX}:{ingresso_id}:{versao}:{assinatura_ingresso(ingresso_id, versao)}"
     return f"{_PREFIX}:{ingresso_id}:{assinatura_ingresso(ingresso_id)}"
 
 
-def ingresso_qr_payload(ingresso_id: str) -> str:
+def ingresso_qr_payload(ingresso_id: str, versao: int = 0) -> str:
     """Payload no QR (compatível com leitura manual e URL legada)."""
-    return codigo_checkin(ingresso_id)
+    return codigo_checkin(ingresso_id, versao)
+
+
+def exigir_codigo_vigente(versao_lida: int, ingresso: Ingresso) -> None:
+    if versao_lida != (ingresso.codigo_versao or 0):
+        raise ValueError(CODIGO_SUBSTITUIDO)
 
 
 def normalizar_codigo_lido(codigo: str) -> str:
@@ -76,18 +90,22 @@ def normalizar_codigo_lido(codigo: str) -> str:
     return raw
 
 
-def extrair_ingresso_id(codigo: str) -> str | None:
+def extrair_codigo(codigo: str) -> tuple[str, int] | None:
+    """(ingresso_id, versão do código) se a assinatura confere; a versão é comparada com a do ingresso depois."""
     raw = normalizar_codigo_lido(codigo)
     if not raw:
         return None
 
     if raw.startswith(f"{_PREFIX}:"):
-        parts = raw.split(":")
-        if len(parts) >= 3:
-            iid = parts[1].strip()
-            sig = parts[2].strip()
+        parts = [p.strip() for p in raw.split(":")]
+        if len(parts) == 3:
+            iid, sig = parts[1], parts[2]
             if iid and sig and (sig == assinatura_ingresso(iid) or sig == _assinatura_legada_ingresso(iid)):
-                return iid
+                return iid, 0
+        if len(parts) == 4 and parts[2].isdigit():
+            iid, versao, sig = parts[1], int(parts[2]), parts[3]
+            if iid and versao > 0 and sig == assinatura_ingresso(iid, versao):
+                return iid, versao
         return None
 
     if CHECKIN_REQUIRE_SIGNED:
@@ -95,15 +113,20 @@ def extrair_ingresso_id(codigo: str) -> str | None:
 
     m = _UUID_RE.search(raw)
     if m:
-        return m.group(0)
+        return m.group(0), 0
 
     try:
         from uuid import UUID
 
         UUID(raw)
-        return raw
+        return raw, 0
     except ValueError:
         return None
+
+
+def extrair_ingresso_id(codigo: str) -> str | None:
+    lido = extrair_codigo(codigo)
+    return lido[0] if lido else None
 
 
 def realizar_checkin(
@@ -111,9 +134,10 @@ def realizar_checkin(
     organizador: Usuario,
     codigo: str,
 ) -> dict:
-    ingresso_id = extrair_ingresso_id(codigo)
-    if not ingresso_id:
+    lido = extrair_codigo(codigo)
+    if not lido:
         raise ValueError("Código inválido ou ingresso não reconhecido.")
+    ingresso_id, versao_lida = lido
 
     # SELECT FOR UPDATE: evita dupla validação quando dois leitores de QR
     # scanneiam o mesmo ingresso simultaneamente em portarias com filas paralelas.
@@ -125,6 +149,7 @@ def realizar_checkin(
     )
     if not ingresso:
         raise ValueError("Ingresso não encontrado.")
+    exigir_codigo_vigente(versao_lida, ingresso)
 
     evento = db.get(Evento, ingresso.evento_id)
     if not evento or evento.organizador_id != organizador.id:
@@ -172,9 +197,10 @@ def realizar_checkin_portaria(
     if not evento:
         raise ValueError("Evento não encontrado.")
 
-    ingresso_id = extrair_ingresso_id(codigo)
-    if not ingresso_id:
+    lido = extrair_codigo(codigo)
+    if not lido:
         raise ValueError("Código inválido ou ingresso não reconhecido.")
+    ingresso_id, versao_lida = lido
 
     # SELECT FOR UPDATE: evita dupla validação concorrente na portaria.
     ingresso = (
@@ -185,6 +211,7 @@ def realizar_checkin_portaria(
     )
     if not ingresso:
         raise ValueError("Ingresso não encontrado.")
+    exigir_codigo_vigente(versao_lida, ingresso)
 
     if ingresso.evento_id != evento.id:
         raise ValueError("Este ingresso é de outro evento.")
@@ -221,13 +248,18 @@ def realizar_checkin_portaria(
     }
 
 
+def _codigo_atual(db: Session, ingresso_id: str) -> str:
+    ingresso = db.get(Ingresso, ingresso_id)
+    return codigo_checkin(ingresso_id, (ingresso.codigo_versao or 0) if ingresso else 0)
+
+
 def realizar_checkin_por_id(
     db: Session,
     organizador: Usuario,
     ingresso_id: str,
 ) -> dict:
     """Check-in a partir da busca manual (organizador autenticado)."""
-    return realizar_checkin(db, organizador, codigo_checkin(ingresso_id))
+    return realizar_checkin(db, organizador, _codigo_atual(db, ingresso_id))
 
 
 def realizar_checkin_portaria_por_id(
@@ -236,7 +268,7 @@ def realizar_checkin_portaria_por_id(
     ingresso_id: str,
 ) -> dict:
     """Check-in a partir da busca manual (link da portaria)."""
-    return realizar_checkin_portaria(db, evento_id, codigo_checkin(ingresso_id))
+    return realizar_checkin_portaria(db, evento_id, _codigo_atual(db, ingresso_id))
 
 
 def listar_ids_validos_portaria(db: Session, evento_id: str) -> list[dict]:
