@@ -129,9 +129,11 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    # Com outro serviço na 443 de um IP específico (ex.: Tailscale), defina CADDY_BIND_IP
+    # com o IP público no .env para os dois conviverem.
     ports:
-      - "80:80"
-      - "443:443"
+      - "${CADDY_BIND_IP:-0.0.0.0}:80:80"
+      - "${CADDY_BIND_IP:-0.0.0.0}:443:443"
     environment:
       DOMAIN: ${DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL:-}

@@ -98,6 +98,17 @@ _ensure_env PLATFORM_BASE_DOMAIN "$DOMAIN"
 _ensure_env UPLOAD_DIR "/app/uploads"
 _ensure_env UPLOAD_PUBLIC_BASE_URL "https://${DOMAIN}"
 
+# Outro serviço na 443 de um IP específico (ex.: Tailscale) impede o Docker de publicar a porta
+# em todos os endereços. Para antes de mexer em qualquer container, com o site atual no ar.
+_outros_443="$(ss -ltnpH 'sport = :443' 2>/dev/null | grep -v docker-proxy || true)"
+if [ -n "$_outros_443" ] && [ -z "$(env_get CADDY_BIND_IP .env 2>/dev/null || true)" ]; then
+  echo "ERRO: outro programa já usa a porta 443:" >&2
+  echo "$_outros_443" >&2
+  echo "Defina CADDY_BIND_IP=<IP público da VPS> no .env para o Caddy escutar só nesse IP." >&2
+  echo "Nada foi alterado; o site continua como estava." >&2
+  exit 1
+fi
+
 echo ""
 echo "[2/9] Postgres + Redis..."
 docker compose -f "$COMPOSE" up -d db redis
