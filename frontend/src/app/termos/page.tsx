@@ -25,7 +25,7 @@ const SECOES: Secao[] = [
       "1.1. A EventosBR é uma plataforma de tecnologia que atua como comercializadora primária e intermediadora tecnológica, fornecendo ferramentas para que organizadores criem páginas de eventos, comercializem ingressos e realizem o controle de acesso.",
       "1.2. A EventosBR não idealiza, produz, organiza ou executa os eventos anunciados. O responsável pela realização, programação, segurança e entrega do evento é o organizador devidamente identificado na página do evento e no comprovante de compra.",
       "1.3. Os pagamentos são processados pela Asaas Gestão Financeira Instituição de Pagamento S.A., instituição de pagamento autorizada pelo Banco Central do Brasil. Em cada venda, o valor pago pelo comprador é dividido automaticamente (split de pagamento): a parte do organizador é destinada à conta de recebimento dele, e a taxa de intermediação da EventosBR, que remunera a tecnologia e a intermediação prestadas, é descontada do valor do organizador. O comprador não paga taxa de serviço à parte; quando escolhe parcelar no cartão, os juros do parcelamento são informados antes da confirmação do pagamento.",
-      "1.4. Segregação tributária: a EventosBR emite documento fiscal (NFS-e) exclusivamente sobre a taxa de intermediação que recebe. Cabe exclusivamente ao organizador a emissão de nota fiscal ou recibo ao comprador referente ao valor do ingresso e o recolhimento dos tributos incidentes sobre o evento.",
+      "1.4. Segregação tributária: a EventosBR emite, por meio da Asaas, documento fiscal (NFS-e) exclusivamente sobre a taxa de intermediação que recebe. Cabe exclusivamente ao organizador a emissão de nota fiscal ou recibo ao comprador referente ao valor do ingresso e o recolhimento dos tributos incidentes sobre o evento.",
     ],
   },
   {
@@ -180,7 +180,7 @@ const SECOES: Secao[] = [
   {
     titulo: "17. Lei aplicável e foro",
     paragrafos: [
-      "Estes Termos são regidos pelas leis da República Federativa do Brasil. Nas relações de consumo, fica assegurado ao comprador o foro de seu domicílio, nos termos do artigo 101, inciso I, do Código de Defesa do Consumidor. Para as demais relações, inclusive litígios envolvendo organizadores, fica eleito o foro da comarca da sede da empresa titular da EventosBR, com renúncia a qualquer outro.",
+      "Estes Termos são regidos pelas leis da República Federativa do Brasil. Nas relações de consumo, fica assegurado ao comprador o foro de seu domicílio, nos termos do artigo 101, inciso I, do Código de Defesa do Consumidor. Para as demais relações, inclusive litígios envolvendo organizadores, fica eleito o foro da comarca da sede da Next Business, titular da EventosBR, com renúncia a qualquer outro.",
     ],
   },
   {
@@ -211,8 +211,8 @@ export default function TermosPage() {
         <div className="mt-10 space-y-6 text-sm leading-relaxed text-zinc-600">
           <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
             <p className="text-justify" data-termos-empresa>
-              A plataforma EventosBR é operada pela empresa inscrita no CNPJ sob o número 46.634.095/0001-04, com
-              e-mail de atendimento {emailLink}.
+              A plataforma EventosBR é operada pela Next Business, inscrita no CNPJ sob o número 46.634.095/0001-04,
+              com e-mail de atendimento {emailLink}.
             </p>
             <p className="text-justify">
               Estes Termos de Uso regem o acesso e a utilização da plataforma por organizadores, compradores e

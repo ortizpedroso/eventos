@@ -98,6 +98,12 @@ _ensure_env PLATFORM_BASE_DOMAIN "$DOMAIN"
 _ensure_env UPLOAD_DIR "/app/uploads"
 _ensure_env UPLOAD_PUBLIC_BASE_URL "https://${DOMAIN}"
 
+# Os containers têm restart unless-stopped, mas só voltam sozinhos após um reinício da VPS
+# se o próprio Docker subir no boot.
+if command -v systemctl >/dev/null 2>&1 && [ "$(systemctl is-enabled docker 2>/dev/null || true)" != "enabled" ]; then
+  systemctl enable docker >/dev/null 2>&1 && echo "  + Docker habilitado para iniciar com a VPS"
+fi
+
 # Outro serviço na 443 de um IP específico (ex.: Tailscale) impede o Docker de publicar a porta
 # em todos os endereços. Para antes de mexer em qualquer container, com o site atual no ar.
 _outros_443="$(ss -ltnpH 'sport = :443' 2>/dev/null | grep -v docker-proxy || true)"
