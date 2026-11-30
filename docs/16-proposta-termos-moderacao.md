@@ -7,8 +7,8 @@
 > - 11.3: sem compensação automática entre eventos; o organizador é cobrado.
 > - Foro: "comarca da sede da empresa titular", até que a cidade seja informada.
 >
-> **Ainda falta:** razão social e endereço da empresa no cabeçalho (Decreto 7.962/2013) e a cidade do foro.
-> As cláusulas 1.3, 5.1, 11.2 e 11.3 devem voltar ao advogado para validação da nova redação.
+> **Empresa:** Next Business, CNPJ 46.634.095/0001-04. NFS-e da taxa emitida pela Asaas.
+> **Ainda falta:** endereço da sede no cabeçalho (Decreto 7.962/2013) e a cidade do foro.
 >
 > O sistema foi ajustado para cumprir o texto: desistência em 7 dias e só antes do início do evento,
 > código de entrada novo a cada repasse (o anterior deixa de valer) e identificação do organizador
