@@ -9,6 +9,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 COMPOSE="docker-compose.prod.yml"
+# Rede compartilhada com a borda (Caddy comum dos SaaS). Criada uma vez; o comando não muda nada se ela já existe.
+docker network inspect borda >/dev/null 2>&1 || docker network create borda >/dev/null
 
 # Fase 0: git pull + re-exec (reset não atualiza o bash já em execução).
 if [ "${EVENTOSBR_VPS_REEXEC:-}" != "1" ]; then

@@ -47,7 +47,12 @@ services:
       retries: 5
       start_period: 120s
     networks:
-      - eventosbr_internal
+      eventosbr_internal:
+      # Rede compartilhada com a borda (Caddy comum dos SaaS em /opt/borda). Só web e api entram nela,
+      # com nomes únicos: "api" sozinho pode existir em outro SaaS na mesma borda.
+      borda:
+        aliases:
+          - eventosbr-api
 
   # Corrige o dono do volume de uploads (volumes criados antes de a API rodar como
   # appuser ficaram com dono root → upload de imagens falhava por permissão).
@@ -125,6 +130,8 @@ services:
         # Alias legado (scripts/diagnóstico). Upstream do Caddy: container_name acima.
         aliases:
           - eventosbr_web
+      # Na borda, o web atende pelo container_name (eventosbr-web).
+      borda:
 
   caddy:
     image: caddy:2-alpine
@@ -156,3 +163,8 @@ volumes:
 networks:
   eventosbr_internal:
     driver: bridge
+  # Criada fora do projeto (docker network create borda) porque é compartilhada por vários SaaS.
+  # Os scripts de deploy criam a rede se ela não existir.
+  borda:
+    external: true
+    name: borda
