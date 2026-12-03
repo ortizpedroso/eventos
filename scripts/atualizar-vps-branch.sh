@@ -15,6 +15,8 @@ source "$ROOT/scripts/env-file-lib.sh"
 
 BRANCH="${1:-}"
 COMPOSE="docker-compose.prod.yml"
+# Rede compartilhada com a borda (Caddy comum dos SaaS). Criada uma vez; o comando não muda nada se ela já existe.
+docker network inspect borda >/dev/null 2>&1 || docker network create borda >/dev/null
 
 if [ -z "$BRANCH" ]; then
   echo "Uso: $0 <branch>" >&2

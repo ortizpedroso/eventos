@@ -14,6 +14,8 @@ cd "$ROOT"
 source "$ROOT/scripts/env-file-lib.sh"
 
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.prod.yml}"
+# Rede compartilhada com a borda (Caddy comum dos SaaS). Criada uma vez; o comando não muda nada se ela já existe.
+docker network inspect borda >/dev/null 2>&1 || docker network create borda >/dev/null
 
 if [ ! -f .env ]; then
   echo "==> .env ausente — bootstrap automático"
