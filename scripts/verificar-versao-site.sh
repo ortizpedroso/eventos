@@ -77,7 +77,7 @@ _admin_proxy_nested_code="$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}
 if [ "$_admin_proxy_nested_code" = "401" ]; then
   echo "  OK      proxy admin subcaminho → Next.js (401 sem auth)"
 elif [ "$_admin_proxy_nested_code" = "404" ]; then
-  echo "  FALHA  proxy admin subcaminho → 404 (recarregue Caddy: docker compose -f docker-compose.prod.yml up -d --force-recreate caddy)"
+  echo "  FALHA  proxy admin subcaminho → 404 (recarregue a borda: /opt/borda/scripts/recarregar.sh)"
   ok=1
 else
   echo "  AVISO   proxy admin subcaminho respondeu ${_admin_proxy_nested_code} (esperado 401)"

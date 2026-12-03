@@ -16,7 +16,7 @@ Ficheiros principais:
 | Ficheiro | Uso |
 |----------|-----|
 | `docker-compose.prod.yml` | Stack produção (sem bind mount) |
-| `deploy/caddy/Caddyfile` | HTTPS automático |
+| `sites/eventosbr.caddy` no repositório inovesw-borda (`/opt/borda`) | HTTPS automático, na borda comum dos SaaS |
 | `.env.production.example` | Modelo de variáveis |
 | `scripts/deploy-vps.sh` | `git pull` + rebuild |
 | `scripts/recover-vps.sh` | Recuperação: main + `.env` + sync Postgres + rebuild |
@@ -111,7 +111,7 @@ cd /opt/eventosbr
 
 - [TROUBLESHOOTING.md](../TROUBLESHOOTING.md) — webhook Asaas, Docker, admin.
 - Após mudar `.env`: `docker compose -f docker-compose.prod.yml up -d` (não só `restart`).
-- Logs: `docker compose -f docker-compose.prod.yml logs -f api web caddy`
+- Logs: `docker compose -f docker-compose.prod.yml logs -f api web` (Caddy: `docker logs borda-caddy`)
 
 ## O que não faz parte deste deploy
 

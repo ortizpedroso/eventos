@@ -106,17 +106,6 @@ if command -v systemctl >/dev/null 2>&1 && [ "$(systemctl is-enabled docker 2>/d
   systemctl enable docker >/dev/null 2>&1 && echo "  + Docker habilitado para iniciar com a VPS"
 fi
 
-# Outro serviço na 443 de um IP específico (ex.: Tailscale) impede o Docker de publicar a porta
-# em todos os endereços. Para antes de mexer em qualquer container, com o site atual no ar.
-_outros_443="$(ss -ltnpH 'sport = :443' 2>/dev/null | grep -v docker-proxy || true)"
-if [ -n "$_outros_443" ] && [ -z "$(env_get CADDY_BIND_IP .env 2>/dev/null || true)" ]; then
-  echo "ERRO: outro programa já usa a porta 443:" >&2
-  echo "$_outros_443" >&2
-  echo "Defina CADDY_BIND_IP=<IP público da VPS> no .env para o Caddy escutar só nesse IP." >&2
-  echo "Nada foi alterado; o site continua como estava." >&2
-  exit 1
-fi
-
 echo ""
 echo "[2/9] Postgres + Redis..."
 docker compose -f "$COMPOSE" up -d db redis
@@ -177,12 +166,12 @@ echo "[7/9] Build frontend (5-15 min)..."
 docker compose -f "$COMPOSE" build --no-cache web
 
 echo ""
-echo "[8/9] Web + Caddy..."
-docker compose -f "$COMPOSE" up -d --force-recreate web caddy
+echo "[8/9] Web..."
+docker compose -f "$COMPOSE" up -d --force-recreate web
 
-CADDY_CID="$(docker compose -f "$COMPOSE" ps -q caddy 2>/dev/null || true)"
-if [ -n "$CADDY_CID" ]; then
-  docker exec "$CADDY_CID" caddy reload --config /etc/caddy/Caddyfile 2>/dev/null || true
+# A entrada (Caddy) fica na borda comum dos SaaS, em /opt/borda. Recarregar não derruba conexões.
+if [ -x /opt/borda/scripts/recarregar.sh ]; then
+  /opt/borda/scripts/recarregar.sh || echo "  AVISO  não foi possível recarregar a borda (/opt/borda)" >&2
 fi
 
 sleep 15
@@ -260,7 +249,7 @@ _admin_proxy_nested_code="$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}
 if [ "$_admin_proxy_nested_code" = "401" ]; then
   echo "  OK  proxy admin subcaminho → Next.js (401 sem auth)"
 elif [ "$_admin_proxy_nested_code" = "404" ]; then
-  echo "  FALHA  proxy admin subcaminho → 404 (Caddy desatualizado — recrie: docker compose -f $COMPOSE up -d --force-recreate caddy)"
+  echo "  FALHA  proxy admin subcaminho → 404 (borda desatualizada — rode /opt/borda/scripts/recarregar.sh)"
   ok=1
 else
   echo "  AVISO  proxy admin subcaminho respondeu ${_admin_proxy_nested_code} (esperado 401)"
@@ -268,16 +257,6 @@ fi
 
 if [ -x ./scripts/verify-production.sh ]; then
   ./scripts/verify-production.sh || echo "  AVISO: verify-production retornou erro — revise manualmente"
-fi
-
-if [ -x ./scripts/verificar-roteamento-caddy.sh ]; then
-  echo ""
-  if ./scripts/verificar-roteamento-caddy.sh "$DOMAIN"; then
-    echo "  OK  roteamento EventosBR vs SIGEP"
-  else
-    echo "  FALHA  roteamento EventosBR vs SIGEP (colisão DNS ou Caddy desatualizado)"
-    ok=1
-  fi
 fi
 
 if [ -x ./scripts/post-deploy-contato-admin.sh ]; then
