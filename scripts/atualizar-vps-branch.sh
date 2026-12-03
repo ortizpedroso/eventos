@@ -85,8 +85,12 @@ echo "[5/8] Build frontend..."
 docker compose -f "$COMPOSE" build --no-cache web
 
 echo ""
-echo "[6/8] Web + Caddy..."
-docker compose -f "$COMPOSE" up -d --force-recreate web caddy
+echo "[6/8] Web..."
+docker compose -f "$COMPOSE" up -d --force-recreate web
+# A entrada (Caddy) fica na borda comum dos SaaS, em /opt/borda. Recarregar não derruba conexões.
+if [ -x /opt/borda/scripts/recarregar.sh ]; then
+  /opt/borda/scripts/recarregar.sh || echo "  AVISO  não foi possível recarregar a borda (/opt/borda)" >&2
+fi
 
 sleep 12
 

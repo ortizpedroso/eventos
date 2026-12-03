@@ -66,7 +66,7 @@ Com a API a correr: **`/docs`** e **`/redoc`** — útil para experimentar corpo
 
 Guia completo: **[08 — Deploy Hostinger](./08-deploy-hostinger.md)**.
 
-Ficheiros: `docker-compose.prod.yml`, `deploy/caddy/Caddyfile`, `.env.production.example`, `scripts/deploy-vps.sh`.
+Ficheiros: `docker-compose.prod.yml`, `sites/eventosbr.caddy` (no repositório inovesw-borda), `.env.production.example`, `scripts/deploy-vps.sh`.
 
 ## E2E compra (local / CI)
 

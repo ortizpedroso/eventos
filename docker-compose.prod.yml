@@ -133,38 +133,17 @@ services:
       # Na borda, o web atende pelo container_name (eventosbr-web).
       borda:
 
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    # Com outro serviço na 443 de um IP específico (ex.: Tailscale), defina CADDY_BIND_IP
-    # com o IP público no .env para os dois conviverem.
-    ports:
-      - "${CADDY_BIND_IP:-0.0.0.0}:80:80"
-      - "${CADDY_BIND_IP:-0.0.0.0}:443:443"
-    environment:
-      DOMAIN: ${DOMAIN}
-      ACME_EMAIL: ${ACME_EMAIL:-}
-    volumes:
-      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - web
-    networks:
-      - eventosbr_internal
-
 volumes:
   postgres_data:
   redis_data:
   uploads_data:
-  caddy_data:
-  caddy_config:
 
 networks:
   eventosbr_internal:
     driver: bridge
   # Criada fora do projeto (docker network create borda) porque é compartilhada por vários SaaS.
-  # Os scripts de deploy criam a rede se ela não existir.
+  # Os scripts de deploy criam a rede se ela não existir. A borda (Caddy nas portas 80 e 443, com as rotas
+  # deste projeto em sites/eventosbr.caddy) fica no repositório inovesw-borda, em /opt/borda na VPS.
   borda:
     external: true
     name: borda

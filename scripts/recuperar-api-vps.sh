@@ -58,7 +58,7 @@ docker compose -f "$COMPOSE" ps
 if docker compose -f "$COMPOSE" ps api 2>/dev/null | grep -qE 'Up|healthy'; then
   echo ""
   echo "✅ API em execução. Subindo web se necessário..."
-  docker compose -f "$COMPOSE" up -d web caddy 2>/dev/null || docker compose -f "$COMPOSE" up -d web
+  docker compose -f "$COMPOSE" up -d web
   echo ""
   echo "Teste: curl -fsS https://\${DOMAIN:-eventosbr.app.br}/ready"
 else
