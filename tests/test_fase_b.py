@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 import pytest
@@ -67,11 +68,13 @@ def _registrar_cliente(suffix: str) -> str:
 
 
 def _criar_evento(org_token: str, **extra) -> dict:
+    # Sempre no futuro: a desistência e outras regras só valem antes do início do evento.
+    inicio = (datetime.now() + timedelta(days=30)).replace(hour=10, minute=0, second=0, microsecond=0)
     payload = {
         "nome": f"Evento {uuid.uuid4().hex[:6]}",
         "descricao": "Teste",
-        "data_inicio": "2026-12-01T10:00:00",
-        "data_fim": "2026-12-01T22:00:00",
+        "data_inicio": inicio.isoformat(),
+        "data_fim": (inicio + timedelta(hours=12)).isoformat(),
         "local": "SP",
         "preco_ingresso": 50,
         "categoria": "Outros",
