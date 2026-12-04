@@ -43,11 +43,12 @@ def _rate_limit_active() -> bool:
 
 
 def _client_ip(request: Request) -> str:
-    """IP do cliente. Com proxy fidedigno, X-Real-IP ou primeiro X-Forwarded-For."""
+    """IP do cliente. Com proxy fidedigno, o primeiro X-Forwarded-For.
+
+    X-Real-IP não é lido: o Caddy da borda repassa esse cabeçalho como o cliente mandou,
+    enquanto o X-Forwarded-For que vem de fora é descartado e reescrito por ele.
+    """
     if settings.TRUST_FORWARDED_HEADERS:
-        real = (request.headers.get("x-real-ip") or "").strip()
-        if real:
-            return real.split(",")[0].strip() or "unknown"
         fwd = request.headers.get("x-forwarded-for")
         if fwd:
             return fwd.split(",")[0].strip() or "unknown"
